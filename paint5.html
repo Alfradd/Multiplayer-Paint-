@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smooth Paint</title>
+  <style>
+    body { margin: 0; display: flex; flex-direction: column; align-items: center; background: #222; color: white; font-family: sans-serif; }
+    canvas { border: 2px solid #555; margin-top: 20px; background: white; cursor: crosshair; }
+    #tools { margin-top: 10px; }
+    button { margin: 0 5px; padding: 8px 12px; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Multiplayer Paint</h1>
+  <canvas id="paint" width="800" height="500"></canvas>
+  <div id="tools">
+    <button onclick="clearCanvas()">Clear</button>
+    <button onclick="changeColor('black')">Black</button>
+    <button onclick="changeColor('red')">Red</button>
+    <button onclick="changeColor('blue')">Blue</button>
+    <button onclick="changeColor('green')">Green</button>
+  </div>
+  
+  <script>
+    const canvas = document.getElementById('paint');
+    const ctx = canvas.getContext('2d');
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas(); // Set size immediately
+
+window.addEventListener('resize', () => {
+  // Optional: save & restore drawing if you want
+  resizeCanvas();
+});
+
+    let drawing = false;
+    let currentColor = 'black';
+
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseout', stopDrawing);
+    canvas.addEventListener('mousemove', draw);
+
+    function startDrawing(e) {
+      drawing = true;
+      ctx.beginPath();
+      ctx.moveTo(getX(e), getY(e));
+    }
+
+    function stopDrawing() {
+      drawing = false;
+      ctx.beginPath();
+    }
+
+    function draw(e) {
+      if (!drawing) return;
+      ctx.strokeStyle = currentColor;
+      ctx.lineTo(getX(e), getY(e));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(getX(e), getY(e));
+    }
+
+    function getX(e) {
+      return e.clientX - canvas.getBoundingClientRect().left;
+    }
+
+    function getY(e) {
+      return e.clientY - canvas.getBoundingClientRect().top;
+    }
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function changeColor(color) {
+      currentColor = color;
+    }
+  </script>
+</body>
+</html>
